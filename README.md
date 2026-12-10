@@ -33,8 +33,10 @@ reopen it:
   `check-project.py` reports no errors; and the Store page is played once.
   Physical buttons, legibility on the real screen, sound and saves still need a
   real handheld to check.
-- **Publication.** From this computer (a hosted gizlet), the route chosen once
-  and never re-chosen: packages are built here and uploaded to gizlet.io.
+- **Publication.** With GitHub, the route chosen once and never re-chosen: the
+  code lives in this repository, every push to `main` publishes a development
+  release, and the tag `v<version>` publishes the stable one. The Store registers
+  the gizlet's `id` on this route, so it cannot move to the local one later.
 
 ## Controls
 
@@ -90,12 +92,30 @@ target/release/eggguard --shot icon 512 512 store/icon.png
 - **Gizlet OS** (`aarch64-unknown-linux-gnu`, `lite`) — the handheld package.
 - **Windows x64** (`x86_64-pc-windows-msvc`, `full`) — built on Windows and run by
   Gizlet for Windows.
-- **macOS** — not shipped yet. Building the arm64 package needs a Mac; add
-  `aarch64-apple-darwin` here on one.
-- **Browser** — not shipped yet: the web package needs the Emscripten SDK, which
-  this build host does not have. The app itself is browser-ready; add
-  `wasm32-unknown-emscripten` with `scripts/dev.sh package` once `emcc` is on
-  `PATH`.
+- **macOS** (`aarch64-apple-darwin`, `x86_64-apple-darwin`, `full`) — built by
+  the macOS job in the Store CI.
+- **Browser** — not shipped yet, and deliberately left out of the CI matrix: the
+  web package needs the gizlet.io player's shell (`scripts/web.sh`, `web/`) as
+  well as Emscripten, and that shell is not written yet. Until it is, the Store
+  card has no Play online button; add `wasm32-unknown-emscripten` to
+  `gizlet.toml` and a web job to the workflow together with the shell.
+
+## Publishing
+
+`.github/workflows/store-ci.yml` is the Store CI: it builds every package on
+GitHub's runners (Gizlet OS on an arm64 Ubuntu runner with zig and Gizlet OS's
+own raylib from `bazel build --config=r36s //runtime:raylib`), runs the tests,
+and hands the packages to `gizlet/.github`'s `store-channels.yml`.
+
+| Run | Version | Publishes |
+| --- | --- | --- |
+| Pull request | `0.1.0-dev.<run>` | Nothing; tests and packages only |
+| Push to `main` | `0.1.0-dev.<run>` | A development release on the dev channel |
+| Tag `v0.1.0` on `main` | `0.1.0` | The stable release |
+
+So a device package is never built on a developer's machine: it needs zig and
+Gizlet OS runtime 1's `libraylib.so`, and the runtime image is not published for
+download on its own.
 
 ## Key files
 

@@ -52,3 +52,13 @@ entry = "bin/eggguard"
 target = "x86_64-pc-windows-msvc"
 tier = "full"
 entry = "bin/eggguard.exe"
+
+[[packages]]
+target = "aarch64-apple-darwin"
+tier = "full"
+entry = "bin/eggguard"
+
+[[packages]]
+target = "x86_64-apple-darwin"
+tier = "full"
+entry = "bin/eggguard"

@@ -8,6 +8,8 @@
 #                                libraylib.so
 #   x86_64-pc-windows-msvc       Windows x64: needs Windows with Visual Studio's
 #                                C++ tools and CMake
+#   aarch64-apple-darwin         macOS on Apple silicon, built on macOS
+#   x86_64-apple-darwin          macOS on Intel, built on macOS
 #   wasm32-unknown-emscripten    the browser package: needs the Emscripten SDK
 set -eu
 
@@ -36,6 +38,7 @@ assemble() { # assemble TARGET BIN_DIR ENTRY
     if [ -d assets/fonts ]; then cp -R assets/fonts "$out/assets/"; fi
     if [ -d assets/audio ]; then cp -R assets/audio "$out/assets/"; fi
     cp LICENSE "$out/licenses/egg-guard-MIT.txt"
+    if [ -d licenses ]; then cp -R licenses "$out/"; fi
     for notice in assets/fonts/*.txt assets/audio/*.txt; do
         [ -f "$notice" ] && cp "$notice" "$out/licenses/$(basename "$notice")"
     done
@@ -77,6 +80,17 @@ for target in "$@"; do
             esac
             GIZLET_APP_VERSION=$version cargo build --release --locked --target "$target"
             assemble "$target" "target/$target/release/eggguard.exe" "bin/eggguard.exe"
+            ;;
+        aarch64-apple-darwin|x86_64-apple-darwin)
+            case "$host" in
+                Darwin) ;;
+                *)
+                    echo "the macOS packages must be built on macOS" >&2
+                    exit 1
+                    ;;
+            esac
+            GIZLET_APP_VERSION=$version cargo build --release --locked --target "$target"
+            assemble "$target" "target/$target/release/eggguard" "bin/eggguard"
             ;;
         wasm32-unknown-emscripten)
             command -v emcc >/dev/null || {
