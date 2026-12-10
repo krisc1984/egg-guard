@@ -89,14 +89,6 @@ impl Face {
         self.draw(text, cx - width / 2.0, y, size, color);
     }
 
-    /// `text` at `size`, shrunk to fit `max_width` when it is wider.
-    pub fn draw_fitted(&self, text: &str, cx: f32, y: f32, size: f32, max_width: f32, color: Color) -> f32 {
-        let width = self.measure(text, size);
-        let size = if width > max_width && width > 0.0 { size * max_width / width } else { size };
-        self.draw_centered(text, cx, y, size, color);
-        size
-    }
-
     /// Centred text with a soft outline, so words stay readable over the sand
     /// without a panel behind them.
     pub fn draw_haloed(&self, text: &str, cx: f32, y: f32, size: f32, color: Color, halo: Color) {

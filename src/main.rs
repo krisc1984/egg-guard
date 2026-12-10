@@ -86,7 +86,11 @@ fn main() {
         rl::SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
         let title = CString::new("护蛋小恐龙 · Egg Guard").unwrap();
         #[cfg(all(target_os = "linux", feature = "gizlet-os"))]
-        rl::InitWindow(0, 0, title.as_ptr());
+        {
+            // Gizlet OS hands the window its whole screen, so ask for no size.
+            let _ = (width, height);
+            rl::InitWindow(0, 0, title.as_ptr());
+        }
         #[cfg(not(all(target_os = "linux", feature = "gizlet-os")))]
         rl::InitWindow(width, height, title.as_ptr());
         rl::SetWindowMinSize(320, 240);

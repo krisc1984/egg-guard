@@ -1,9 +1,10 @@
-//! Packs one built folder into a `.gzl` for the target `gizlet.toml` declares.
-//!
-//! Usage: pack.py APP_DIR TARGET    (or: pack.py APP_DIR TARGET --preview)
-//!
-//! `--preview` only checks the metadata and prints what the package would hold,
-//! without writing a file, so a build can validate the listing early.
+"""Packs one built folder into a `.gzl` for the target `gizlet.toml` declares.
+
+Usage: pack.py APP_DIR TARGET    (or: pack.py APP_DIR TARGET --preview)
+
+`--preview` only checks the metadata and prints what the package would hold,
+without writing a file, so a build can validate the listing early.
+"""
 
 import hashlib
 import json
