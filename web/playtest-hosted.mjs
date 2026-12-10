@@ -61,7 +61,8 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => { errors.push(error.message); console.error("frame error:", error.message); });
+  page.on("console", message => { if (message.type() === "error") console.error("console:", message.text()); });
   await page.goto(`http://127.0.0.1:${server.address().port}/host.html`);
   const game = page.frameLocator("#game");
   const screen = name => game.locator(`canvas[data-screen="${name}"]`).waitFor({ timeout: 90_000 });
@@ -71,7 +72,16 @@ try {
     await page.keyboard.up(key);
     await page.waitForTimeout(300);
   };
-  await screen("Title");
+  try {
+    await screen("Title");
+  } catch (error) {
+    // What the frame holds tells the story when the game never starts.
+    const body = await game.locator("body").innerHTML().catch(() => "(no body)");
+    const status = await game.locator("#status").textContent().catch(() => "(no status)");
+    console.error("frame body:", body.slice(0, 600));
+    console.error("frame status:", status);
+    throw error;
+  }
   // The host page keeps the focus; the frame only gets the state.
   await page.evaluate(() => { document.activeElement?.blur(); window.focus(); });
   if (await game.locator("html.hosted").count() !== 1) throw Error("The page did not see the player");
