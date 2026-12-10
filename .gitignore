@@ -3,3 +3,4 @@
 /save
 /shots
 *.log
+/web/node_modules

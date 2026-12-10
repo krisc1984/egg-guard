@@ -99,8 +99,7 @@ for target in "$@"; do
                 exit 1
             }
             bash scripts/web.sh
-            out=$root/dist/egg-guard-web
-            GIZLET_APP_VERSION=$version "$PYTHON" scripts/pack.py "$out" "$target"
+            GIZLET_APP_VERSION=$version "$PYTHON" scripts/pack.py "$root/dist/web" "$target"
             ;;
         *)
             echo "unknown target $target; this project ships aarch64-unknown-linux-gnu, x86_64-pc-windows-msvc and wasm32-unknown-emscripten" >&2

@@ -28,9 +28,22 @@ pub fn pick(chinese: bool, pair: (&'static str, &'static str)) -> &'static str {
     }
 }
 
-/// Whether the player's language is Chinese, from `GIZLET_LANG`.
+/// Whether the player's language is Chinese, from `GIZLET_LANG`, or in a browser
+/// from the page's own language.
 pub fn wants_chinese() -> bool {
-    std::env::var("GIZLET_LANG").map(|tag| tag.to_lowercase().starts_with("zh")).unwrap_or(false)
+    if std::env::var("GIZLET_LANG").map(|tag| tag.to_lowercase().starts_with("zh")).unwrap_or(false) {
+        return true;
+    }
+    #[cfg(target_os = "emscripten")]
+    {
+        unsafe extern "C" {
+            fn emscripten_run_script_int(script: *const std::ffi::c_char) -> i32;
+        }
+        let script = c"String(navigator.language).toLowerCase().startsWith('zh') ? 1 : 0";
+        return unsafe { emscripten_run_script_int(script.as_ptr()) == 1 };
+    }
+    #[cfg(not(target_os = "emscripten"))]
+    false
 }
 
 /// Every character the game may draw, so the atlas holds them all.

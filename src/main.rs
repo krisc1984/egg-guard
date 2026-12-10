@@ -20,11 +20,18 @@ const FLAG_WINDOW_RESIZABLE: u32 = 0x0000_0004;
 const FLAG_MSAA_4X_HINT: u32 = 0x0000_0020;
 
 /// Where the game keeps its own files: beside the executable, as the Launchers
-/// and Gizlet OS expect, so a package runs from any folder.
+/// and Gizlet OS expect, so a package runs from any folder. In a browser the
+/// page keeps them, in the wasm filesystem `web/saves.js` mirrors.
 pub fn exe_dir() -> Option<PathBuf> {
     std::env::current_exe().ok().and_then(|path| path.parent().map(|dir| dir.to_path_buf()))
 }
 
+#[cfg(target_os = "emscripten")]
+fn save_dir() -> PathBuf {
+    PathBuf::from("/save")
+}
+
+#[cfg(not(target_os = "emscripten"))]
 fn save_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("GIZLET_SAVE_DIR").filter(|value| !value.is_empty()) {
         return PathBuf::from(dir);
@@ -39,7 +46,19 @@ fn best_path() -> PathBuf {
     save_dir().join("egg-guard-best.txt")
 }
 
+#[cfg(target_os = "emscripten")]
+unsafe extern "C" {
+    /// Reads the save the page kept into `/save`.
+    fn egg_restore_save();
+    /// Writes `/save` back to the page's storage; 1 when it was kept.
+    fn egg_flush_save() -> i32;
+}
+
 fn load_best() -> i32 {
+    #[cfg(target_os = "emscripten")]
+    unsafe {
+        egg_restore_save()
+    };
     std::fs::read_to_string(best_path()).ok().and_then(|text| text.trim().parse().ok()).unwrap_or(0)
 }
 
@@ -49,6 +68,69 @@ fn store_best(best: i32) {
         let _ = std::fs::create_dir_all(dir);
     }
     let _ = std::fs::write(path, format!("{best}\n"));
+    #[cfg(target_os = "emscripten")]
+    {
+        unsafe {
+            egg_flush_save();
+        }
+        report_best(best);
+    }
+}
+
+/// Hands the page the best score, so its own page and its playtest can show
+/// and check it.
+#[cfg(target_os = "emscripten")]
+fn report_best(best: i32) {
+    unsafe extern "C" {
+        fn emscripten_run_script(script: *const std::ffi::c_char);
+    }
+    if let Ok(script) = CString::new(format!("globalThis.eggBest?.({best})")) {
+        unsafe { emscripten_run_script(script.as_ptr()) };
+    }
+}
+
+/// The canvas size in device pixels, which the player changes with its window.
+#[cfg(target_os = "emscripten")]
+fn browser_framebuffer() -> (i32, i32) {
+    unsafe extern "C" {
+        fn egg_screen_pixels(axis: i32) -> i32;
+    }
+    unsafe { (egg_screen_pixels(0), egg_screen_pixels(1)) }
+}
+
+/// Whether the game is in front. In a browser that is gizlet-input's answer:
+/// inside the gizlet.io player the game's frame never has the focus, and the
+/// player says whether its page is in front.
+#[cfg(target_os = "emscripten")]
+fn window_in_front() -> bool {
+    unsafe extern "C" {
+        fn emscripten_run_script_int(script: *const std::ffi::c_char) -> i32;
+    }
+    let script = c"globalThis.gizletInput?.active ? (globalThis.gizletInput.active() ? 1 : 0) : (document.hasFocus() ? 1 : 0)";
+    unsafe { emscripten_run_script_int(script.as_ptr()) == 1 }
+}
+
+#[cfg(not(target_os = "emscripten"))]
+fn window_in_front() -> bool {
+    unsafe { rl::IsWindowFocused() }
+}
+
+/// Tells the page which screen the game is on, so the player's page and its
+/// playtest can follow it.
+#[cfg(target_os = "emscripten")]
+fn report_screen(state: State) {
+    unsafe extern "C" {
+        fn emscripten_run_script(script: *const std::ffi::c_char);
+    }
+    let name = match state {
+        State::Title => "Title",
+        State::Playing => "Play",
+        State::Paused => "Paused",
+        State::Over => "Over",
+    };
+    if let Ok(script) = CString::new(format!("globalThis.eggScreen('{name}')")) {
+        unsafe { emscripten_run_script(script.as_ptr()) };
+    }
 }
 
 struct Shot {
@@ -92,7 +174,12 @@ fn main() {
             rl::InitWindow(0, 0, title.as_ptr());
         }
         #[cfg(not(all(target_os = "linux", feature = "gizlet-os")))]
-        rl::InitWindow(width, height, title.as_ptr());
+        {
+            // In a browser the canvas owns the size, and the game follows it.
+            #[cfg(target_os = "emscripten")]
+            let (width, height) = browser_framebuffer();
+            rl::InitWindow(width, height, title.as_ptr());
+        }
         rl::SetWindowMinSize(320, 240);
         rl::SetTargetFPS(60);
     }
@@ -111,11 +198,28 @@ fn main() {
 
     game.start(seed());
     game.state = State::Title;
+    #[cfg(target_os = "emscripten")]
+    report_screen(State::Title);
 
     let clock = Instant::now();
     let mut saved = load_best();
+    #[cfg(target_os = "emscripten")]
+    report_best(saved);
     let mut previous = game.state;
+    #[cfg(target_os = "emscripten")]
+    let mut framebuffer = unsafe { (rl::GetScreenWidth(), rl::GetScreenHeight()) };
+    #[cfg(target_os = "emscripten")]
+    let mut reported = game.state;
     while !unsafe { rl::WindowShouldClose() } {
+        // The player resizes its case; the canvas comes with it.
+        #[cfg(target_os = "emscripten")]
+        {
+            let next = browser_framebuffer();
+            if next != framebuffer {
+                unsafe { rl::SetWindowSize(next.0, next.1) };
+                framebuffer = next;
+            }
+        }
         let time = clock.elapsed().as_secs_f64();
         let frame = input.read(time, false);
         let before = (game.kills, game.eggs, game.wave, game.ring);
@@ -127,7 +231,9 @@ fn main() {
         };
         let confirm = frame.active(Button::A);
         let back = frame.presses[Button::B as usize];
-        let pause = frame.presses[Button::Start as usize];
+        // Behind another window, or behind the player's page, the game waits
+        // instead of losing eggs.
+        let pause = frame.presses[Button::Start as usize] || (game.state == State::Playing && !window_in_front());
         let was_playing = game.state == State::Playing;
 
         match game.state {
@@ -177,6 +283,11 @@ fn main() {
             }
         }
         previous = game.state;
+        #[cfg(target_os = "emscripten")]
+        if reported != game.state {
+            reported = game.state;
+            report_screen(game.state);
+        }
         if game.best > saved {
             saved = game.best;
             store_best(saved);
