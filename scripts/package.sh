@@ -38,9 +38,10 @@ assemble() { # assemble TARGET BIN_DIR ENTRY
     if [ -d assets/fonts ]; then cp -R assets/fonts "$out/assets/"; fi
     if [ -d assets/audio ]; then cp -R assets/audio "$out/assets/"; fi
     cp LICENSE "$out/licenses/egg-guard-MIT.txt"
-    if [ -d licenses ]; then cp -R licenses "$out/"; fi
+    if [ -d licenses ]; then cp -R licenses/. "$out/licenses/"; fi
+    # Bundled third-party notices, when a face or a sound ships one.
     for notice in assets/fonts/*.txt assets/audio/*.txt; do
-        [ -f "$notice" ] && cp "$notice" "$out/licenses/$(basename "$notice")"
+        if [ -f "$notice" ]; then cp "$notice" "$out/licenses/$(basename "$notice")"; fi
     done
     GIZLET_APP_VERSION=$version "$PYTHON" scripts/pack.py "$out" "$target"
 }
@@ -48,7 +49,7 @@ assemble() { # assemble TARGET BIN_DIR ENTRY
 for target in "$@"; do
     case "$target" in
         aarch64-unknown-linux-gnu)
-            : "${GIZLET_RAYLIB_LIB:?set GIZLET_RAYLIB_LIB to the folder holding runtime 1's libraylib.so}"
+            : "${GIZLET_RAYLIB_LIB:?set GIZLET_RAYLIB_LIB to the folder holding the Gizlet runtime libraylib.so}"
             [ -f "$GIZLET_RAYLIB_LIB/libraylib.so" ] || {
                 echo "no libraylib.so in $GIZLET_RAYLIB_LIB" >&2
                 exit 1
