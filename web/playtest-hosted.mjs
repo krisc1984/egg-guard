@@ -107,7 +107,9 @@ try {
   await press("Escape");
   await press("Tab");
   await page.waitForTimeout(500);
-  if (await game.locator('canvas[data-screen="Play"]').count() !== 1) throw Error("Escape or Tab acted in the game");
+  // The round may pause when the page leaves the front, but Escape and Tab must not act as B.
+  if (await game.locator('canvas[data-screen="Title"]').count() === 1) throw Error("Escape or Tab acted as B");
+  if (await game.locator('canvas[data-screen="Over"]').count() === 1) throw Error("Escape or Tab acted in the game");
   if (errors.length) throw Error(`Page errors: ${errors.join("; ")}`);
   console.log("Egg Guard ran inside the sandboxed player frame: the player's saves, its buttons, and the keys");
 } finally {
