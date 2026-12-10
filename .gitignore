@@ -4,3 +4,4 @@
 /shots
 *.log
 /web/node_modules
+/.workbuddy
