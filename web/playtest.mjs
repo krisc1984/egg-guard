@@ -81,7 +81,7 @@ try {
   // The key labels come from the mapping gizlet-input holds.
   await page.locator("#key-labels").click();
   await page.locator('[data-button="a"] kbd').waitFor({ state: "visible" });
-  if (await page.locator("[data-button] kbd:visible").count() !== 6) throw Error("Expected six labelled buttons");
+  if (await page.locator("[data-button] kbd:visible").count() !== 7) throw Error("Expected seven labelled buttons");
   await page.locator("#key-labels").click();
   // Saves: the page's own storage is read back at the start.
   await page.evaluate(() => localStorage.setItem("io.gizlet.egg-guard.best.v1", "42\n"));
