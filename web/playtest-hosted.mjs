@@ -94,6 +94,9 @@ try {
   await page.evaluate(() => window.host.release("touch"));
   await screen("Play");
   await page.waitForTimeout(1200);
+  // B is the way out of a pause, not out of a round: pause first.
+  await press("KeyP");
+  await screen("Paused");
   await press("KeyJ");
   await screen("Title");
   // Escape and Tab belong to the browser: they do not act as B.
