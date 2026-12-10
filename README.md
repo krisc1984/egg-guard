@@ -61,6 +61,7 @@ screen: A starts, resumes and retries; B goes back to the title.
 | Any | Rust 1.93 with the target being built, Python 3.11 or newer |
 | Gizlet OS package | `aarch64-unknown-linux-gnu` target, [zig](https://ziglang.org/download/), and `GIZLET_RAYLIB_LIB` pointing at the folder holding Gizlet runtime 1's `libraylib.so` (gizlet/os builds it with `bazel build --config=r36s //runtime:raylib`) |
 | Windows package | Windows with Visual Studio's C++ tools and CMake; `bindgen` needs `LIBCLANG_PATH` when libclang is not on PATH |
+| Browser package | Emscripten 7.0.1 (`$EMSDK`) and the `wasm32-unknown-emscripten` target; `npm ci --prefix web` for the playtests |
 
 ## Commands
 
@@ -72,6 +73,8 @@ Run from the repository root.
 | `./scripts/dev.sh build` | Builds the local executable |
 | `./scripts/dev.sh test` | Runs the rules' tests, without a display |
 | `./scripts/dev.sh package [TARGET...]` | Builds the named packages and writes their `.gzl` to `dist/`; with no target, the Gizlet OS one |
+| `./scripts/dev.sh web` | Builds the browser page into `dist/web` (needs Emscripten) |
+| `./scripts/dev.sh test-web` | Plays a round in a browser, on the page's own and inside a sandboxed player frame (needs `dist/web` and Playwright) |
 
 `./scripts/dev.sh package` needs the environment above; with `GIZLET_RAYLIB_LIB`
 unset it stops with a message naming what is missing.
@@ -94,11 +97,12 @@ target/release/eggguard --shot icon 512 512 store/icon.png
   Gizlet for Windows.
 - **macOS** (`aarch64-apple-darwin`, `x86_64-apple-darwin`, `full`) — built by
   the macOS job in the Store CI.
-- **Browser** — not shipped yet, and deliberately left out of the CI matrix: the
-  web package needs the gizlet.io player's shell (`scripts/web.sh`, `web/`) as
-  well as Emscripten, and that shell is not written yet. Until it is, the Store
-  card has no Play online button; add `wasm32-unknown-emscripten` to
-  `gizlet.toml` and a web job to the workflow together with the shell.
+- **Browser** (`wasm32-unknown-emscripten`, `full`) — the package behind the
+  Store's **Play online**, at gizlet.io/play/github.com/krisc1984/egg-guard. The
+  page is `web/`: the handheld case, the keys from gizlet-input, and the saves
+  the player keeps. A round runs there before every release, on the page's own
+  and inside a sandboxed player frame (`web/playtest.mjs`,
+  `web/playtest-hosted.mjs`).
 
 ## Publishing
 
@@ -125,13 +129,18 @@ download on its own.
 | `src/main.rs` | The window, the controls, the screens and the screenshot modes |
 | `src/art.rs` | The arena, the nest, the dino and the monsters, drawn from shapes |
 | `src/gfx.rs` | Colours, shapes and text over raylib |
+| `src/audio.rs` | The five sounds, silent when the host has no audio device |
 | `gizlet.toml` | What the Store and the devices read |
 | `store/` | Icon, cover, screenshots and the about pages |
+| `web/` | The browser page: the case, the keys, the saves, and the two playtests |
 
 ## Saves
 
 The best score is written to `egg-guard-best.txt` in `GIZLET_SAVE_DIR`, or beside
-the executable when that is unset.
+the executable when that is unset. In a browser the page keeps it through
+gizlet-input's storage — the gizlet.io player holds it for the sandboxed game,
+and on the page's own it is `localStorage` under
+`io.gizlet.egg-guard.best.v1`.
 
 ## License
 
