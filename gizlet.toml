@@ -1,0 +1,54 @@
+id = "io.gizlet.egg-guard"
+name = "Egg Guard"
+version = "0.1.0"
+kind = "app"
+category = "game"
+subcategories = ["arcade", "action", "casual"]
+description = "A small dino circles her nest and charges the little monsters that come for the eggs. Walk with the D-pad, charge with A, and keep the roar for when they crowd in."
+color = "#F2A03C"
+license = "MIT"
+runtime = 1
+icon = "store/icon.png"
+cover = "store/cover.png"
+screenshots = [
+    "store/shot-play.png",
+    "store/shot-roar.png",
+    "store/shot-title.png",
+    "store/shot-over.png",
+]
+
+[names]
+zh-CN = "护蛋小恐龙"
+
+[descriptions]
+zh-CN = "小恐龙绕着自己的窝转圈，把惦记恐龙蛋的小怪兽一头撞飞。十字键走动、A 冲撞、B 吼叫，一局一两分钟。"
+
+[about]
+en = "store/about.en.md"
+zh-CN = "store/about.zh-CN.md"
+
+[[controls]]
+button = "dpad"
+action = "绕窝走动"
+
+[[controls]]
+button = "a"
+action = "冲撞：撞飞小怪兽"
+
+[[controls]]
+button = "b"
+action = "吼叫：震开身边一圈怪兽"
+
+[[controls]]
+button = "start"
+action = "暂停"
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/eggguard"
+
+[[packages]]
+target = "x86_64-pc-windows-msvc"
+tier = "full"
+entry = "bin/eggguard.exe"

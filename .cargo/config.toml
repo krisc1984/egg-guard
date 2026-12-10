@@ -1,0 +1,4 @@
+# Fetch the git dependency with the Git CLI, so the host's own SSH or credential
+# setup applies instead of libgit2's.
+[net]
+git-fetch-with-cli = true
