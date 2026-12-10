@@ -36,4 +36,5 @@ charge them away.
 Made with Rust and raylib for Gizlet. Art is drawn in the game from shapes;
 sounds are synthesized by `scripts/gen-audio.py` in the repository. The text
 face is Gizlet OS's Gizlet Sans (Atkinson Hyperlegible Next, Noto Sans CJK SC and
-Phosphor Icons), under the SIL Open Font License and the MIT license.
+Phosphor Icons), under the SIL Open Font License and the MIT license, with a
+64 KB subset of Noto Sans SC wherever the runtime's face is not there.

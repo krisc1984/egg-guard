@@ -113,9 +113,9 @@ and hands the packages to `gizlet/.github`'s `store-channels.yml`.
 
 | Run | Version | Publishes |
 | --- | --- | --- |
-| Pull request | `0.1.0-dev.<run>` | Nothing; tests and packages only |
-| Push to `main` | `0.1.0-dev.<run>` | A development release on the dev channel |
-| Tag `v0.1.0` on `main` | `0.1.0` | The stable release |
+| Pull request | `0.1.1-dev.<run>` | Nothing; tests and packages only |
+| Push to `main` | `0.1.1-dev.<run>` | A development release on the dev channel |
+| Tag `v0.1.1` on `main` | `0.1.1` | The stable release |
 
 So a device package is never built on a developer's machine: it needs zig and
 Gizlet OS runtime 1's `libraylib.so`, and the runtime image is not published for
@@ -146,5 +146,7 @@ and on the page's own it is `localStorage` under
 
 MIT, see [LICENSE](LICENSE). The text face is the runtime's Gizlet Sans
 (Atkinson Hyperlegible Next and Noto Sans CJK SC, both OFL, plus Phosphor Icons,
-MIT); `scripts/zig-cc` is adapted from gizlet/overeaten (MIT). Both notices are
-in `licenses/` inside each package.
+MIT), with `assets/fonts/NotoSansSC-Medium-subset.ttf` as the fallback wherever
+the runtime is not there — a 64 KB subset of Noto Sans SC, built by
+`scripts/subset-font.py`; `scripts/zig-cc` is adapted from gizlet/overeaten
+(MIT). Every notice is in `licenses/` inside each package.

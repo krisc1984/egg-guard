@@ -550,6 +550,10 @@ fn capture(game: &mut Game, face: &Face, chinese: bool, shot: &Shot) {
             for _ in 0..10 {
                 game.update(1.0 / 60.0, Pad::default());
             }
+            // She stands beside the nest, facing it, whole above the band.
+            let r = game.r;
+            game.player.pos = V2::new(-r * 0.44, r * 0.2);
+            game.player.facing = V2::new(0.22, -1.0);
             cover_frame(game, face, chinese, shot.width as f32, shot.height as f32);
         }
         "icon" => {

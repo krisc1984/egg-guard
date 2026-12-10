@@ -29,7 +29,8 @@ cargo rustc --release --locked --target "$target" --bin eggguard -- \
   -C link-arg=-sASYNCIFY -C link-arg=-sASYNCIFY_STACK_SIZE=131072 \
   -C link-arg=-sALLOW_MEMORY_GROWTH=1 -C link-arg=-sSTACK_SIZE=4194304 \
   -C link-arg=-sGL_ENABLE_GET_PROC_ADDRESS=1 -C link-arg=-sUSE_GLFW=3 \
-  -C link-arg=--preload-file -C link-arg=assets/audio@/assets/audio
+  -C link-arg=--preload-file -C link-arg=assets/audio@/assets/audio \
+  -C link-arg=--preload-file -C link-arg=assets/fonts@/assets/fonts
 
 cp "target/$target/release/eggguard.js" "target/$target/release/eggguard.wasm" dist/web/
 data=$(find "target/$target/release" -name '*.data' -print -quit)

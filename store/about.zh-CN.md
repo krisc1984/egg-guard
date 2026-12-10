@@ -23,4 +23,4 @@
 
 ## 制作说明
 
-用 Rust 和 raylib 为 Gizlet 制作。画面全部由游戏里的图形绘制；音效由仓库里的 `scripts/gen-audio.py` 合成。文字使用 Gizlet OS 的 Gizlet Sans（Atkinson Hyperlegible Next、Noto Sans CJK SC 与 Phosphor Icons），遵循 SIL Open Font License 与 MIT 许可。
+用 Rust 和 raylib 为 Gizlet 制作。画面全部由游戏里的图形绘制；音效由仓库里的 `scripts/gen-audio.py` 合成。文字优先使用 Gizlet OS 的 Gizlet Sans（Atkinson Hyperlegible Next、Noto Sans CJK SC 与 Phosphor Icons），遵循 SIL Open Font License 与 MIT 许可；没有运行时字体时，用随包的 64 KB Noto Sans SC 子集。

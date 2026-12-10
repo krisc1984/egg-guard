@@ -26,10 +26,14 @@ PCM. They are original work under the project's MIT licence, with no samples.
 
 ## Fonts
 
-None are bundled. On Gizlet OS the app loads `GizletSans-Regular.ttf` from
-`GIZLET_FONT_DIR`, which the Runtime provides, and that face covers Latin and
-Chinese. Desktop builds fall back to raylib's built-in face, which has no
-Chinese, so the interface shows English there (see `src/text.rs`). Bundling a
-CJK face would mean shipping several megabytes and repeating its licence in
-`licenses/`; the Runtime font is the documented path, so this project does not
-duplicate it.
+| File | Where it is used | Licence |
+| --- | --- | --- |
+| `GizletSans-Regular.ttf` from `GIZLET_FONT_DIR` | On Gizlet OS, where the Runtime provides it; Latin and Chinese in one face | The Runtime's (Atkinson Hyperlegible Next and Noto Sans CJK SC, OFL; Phosphor Icons, MIT) |
+| `assets/fonts/NotoSansSC-Medium-subset.ttf` | Everywhere else: desktop, the Launchers, the browser | Noto Sans SC, OFL 1.1, notice in `assets/fonts/NotoSansSC-OFL.txt` |
+
+The bundled face is a Modified Version of Noto Sans SC: `scripts/subset-font.py`
+pins the variable font to one weight and keeps only the characters `src/text.rs`
+draws, which makes it 64 KB instead of 18 MB. Re-run that script after changing a
+message, or the new characters have no glyphs. The Runtime font is tried first,
+so Gizlet OS keeps its own face; raylib's built-in face is the last resort and
+has no Chinese, which is why the words fall back to English without a face.

@@ -35,16 +35,19 @@ pub struct Face {
 }
 
 impl Face {
-    /// The runtime's Gizlet Sans, an older runtime's own copy, the copy in
-    /// `assets/fonts`, or raylib's built-in face, which has no Chinese.
+    /// The runtime's Gizlet Sans, whose copy in `assets/fonts` covers only the
+    /// characters the game draws, or raylib's built-in face, which has no
+    /// Chinese at all.
     pub fn load(codepoints: &[i32]) -> Face {
         let mut candidates: Vec<std::path::PathBuf> = Vec::new();
         if let Some(dir) = std::env::var_os("GIZLET_FONT_DIR") {
             candidates.push(std::path::PathBuf::from(dir).join("GizletSans-Regular.ttf"));
         }
-        if let Some(dir) = crate::exe_dir() {
-            candidates.push(dir.join("assets/fonts/GizletSans-Regular.ttf"));
-            candidates.push(dir.join("assets").join("fonts").join("GizletSans-Regular.ttf"));
+        let shipped = ["GizletSans-Regular.ttf", "NotoSansSC-Medium-subset.ttf"];
+        for dir in crate::exe_dir().into_iter().chain(std::env::current_dir().ok()) {
+            for name in shipped {
+                candidates.push(dir.join("assets").join("fonts").join(name));
+            }
         }
         for path in candidates {
             if !path.is_file() {
